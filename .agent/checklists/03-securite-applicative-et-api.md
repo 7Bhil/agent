@@ -50,3 +50,17 @@
   - Déclenchement automatique de tests d'intrusion dynamiques lors des pull requests (`strix-security.yml`).
   - Validation que les failles de logique métier et d'autorisation BOLA sont testées dynamiquement avant mise en staging ou production.
   - Résolution immédiate de tout PoC d'exploitation découvert sans ignorer les alertes critiques.
+
+---
+
+## 5. Triage & Validation Anti-Faux-Positifs (7-Question Gate)
+
+Avant de bloquer une livraison ou d'ouvrir un ticket de sécurité sur une alerte, valider les 7 critères :
+
+- [ ] **Preuve reproductible** : Requête, trace ou test démontrant la faille.
+- [ ] **Impact réel** : Risque concret (données, privilèges, finance, disponibilité).
+- [ ] **Périmètre confirmé** : Actif ou endpoint explicitement dans le périmètre du projet.
+- [ ] **Rupture de privilèges** : Franchissement avéré d'une frontière de rôle ou de tenant.
+- [ ] **Unicité** : Problème distinct d'un comportement attendu ou d'un doublon déjà tracé.
+- [ ] **Conséquences démontrées** : Exploitation prouvée au-delà de la simple théorie.
+- [ ] **Hors bruit** : Exclusion des alertes purement informationnelles ou non vérifiées.
