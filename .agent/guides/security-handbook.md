@@ -163,7 +163,7 @@ app.use(cors({
 
 ---
 
-## 4. Tests d'Intrusion Dynamiques par Agents (Strix)
+## 4. Tests d'Intrusion Dynamiques par Agents (Strix et ARTEX)
 
 En complément des analyses statiques (Semgrep, linters) qui analysent le code source à froid, un agent d'ingénierie senior intègre des tests d'intrusion dynamiques (DAST) via **Strix** :
 
@@ -174,6 +174,20 @@ En complément des analyses statiques (Semgrep, linters) qui analysent le code s
    - Isolation stricte des tests dans des environnements conteneurisés éphémères.
 3. **Traitement prioritaire** :
    - Tout rapport généré sous `agent_runs/` avec une vulnérabilité confirmée doit être résolu avant la fusion du code sur `developp`.
+
+### 4.1 Cadre d'Usage d'ARTEX (Pentest Autonome Étendu)
+
+**ARTEX** (`Autumn-27/ARTEX`, supprimé le 2026-10-08 ; forks communautaires) est une plateforme de tests d'intrusion autonomes pilotée par LLM : backend Go, console Next.js intégrée, PostgreSQL, SDK `norma`, licence AGPL-3.0. Il n'est ni installé, ni déployé par `install.sh`.
+
+Conditions non négociables avant tout usage :
+
+1. **Autorisation écrite** : mandat explicite du propriétaire des cibles, périmètre (domaines, IP, plages horaires, exclusions) consigné dans le dossier d'audit. Aucune cible tierce n'est autorisée.
+2. **Source épinglée et isolée** : l'upstream officiel n'existe plus. Utiliser un fork identifié avec un commit ou un digest d'image épinglé, audité, exécuté dans un environnement jetable dont le réseau est restreint au périmètre.
+3. **Clés LLM hors dépôt** : fournisseur de modèle configuré par variables d'environnement, jamais commité, avec budget d'appels plafonné.
+4. **Preuves et triage** : chaque constat (requête HTTP, réponse, capture) passe la 7-Question Gate (section 5) avant ouverture de ticket ou correction. Un constat sans preuve reproductible est rejeté.
+5. **Conformité AGPL-3.0** : toute redistribution ou intégration dans un produit distribué respecte les obligations copyleft du fork utilisé.
+
+**Positionnement** : Strix reste l'outil par défaut pour un contrôle différentiel léger en CI sur une pull request. ARTEX s'envisage pour des audits étendus et encadrés (reconnaissance, surface web, campagnes multi-étapes) avec mandat écrit.
 
 ---
 

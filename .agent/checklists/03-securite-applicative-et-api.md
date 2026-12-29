@@ -44,12 +44,17 @@
 
 ---
 
-## 4. Audit Dynamique & Pentesting Automatisé (Strix DAST)
+## 4. Audit Dynamique & Pentesting Automatisé (Strix DAST et ARTEX)
 
 - [ ] **Détection proactive de Proof-of-Concept (PoC)** :
   - Déclenchement automatique de tests d'intrusion dynamiques lors des pull requests (`strix-security.yml`).
   - Validation que les failles de logique métier et d'autorisation BOLA sont testées dynamiquement avant mise en staging ou production.
   - Résolution immédiate de tout PoC d'exploitation découvert sans ignorer les alertes critiques.
+- [ ] **Cadre ARTEX (audit autonome étendu)** :
+  - Autorisation écrite et périmètre (cibles, fenêtres, exclusions) consignés avant tout lancement.
+  - Fork identifié épinglé par commit ou digest d'image, exécuté dans un environnement isolé au réseau restreint.
+  - Clés LLM et budget d'appels hors dépôt ; constats soumis à la 7-Question Gate avant ticket ou correctif.
+  - Aucun déploiement ARTEX par défaut dans les projets clients (`install.sh` ne l'installe pas).
 
 ---
 
