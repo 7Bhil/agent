@@ -105,6 +105,42 @@ def check_adapters_sync():
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     return res.returncode == 0, res.stdout + res.stderr
 
+def check_diagnostic_tdd_guide():
+    path = os.path.join(ROOT_DIR, ".agent", "guides", "testing-strategy.md")
+    with open(path, "r", encoding="utf-8") as f:
+        c = f.read()
+    return (
+        "Boucle de Diagnostic" in c
+        and "Red-Green-Refactor" in c
+        and "Verrouiller" in c
+    ), "Boucle de diagnostic ou TDD absente du guide de tests"
+
+def check_review_evidence_checklist():
+    path = os.path.join(ROOT_DIR, ".agent", "checklists", "08-cycle-de-travail-et-livraison.md")
+    with open(path, "r", encoding="utf-8") as f:
+        c = f.read()
+    return (
+        "Revue Standards" in c
+        and "Revue Spec" in c
+        and "Preuves de PR" in c
+        and "Procédure d'Annulation" in c
+    ), "Revue deux axes ou preuves de livraison absentes de la checklist 08"
+
+def check_guard_command():
+    cmd = [sys.executable, os.path.join(ROOT_DIR, "scripts", "guard-command.py"), "--selftest"]
+    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    return res.returncode == 0, res.stdout + res.stderr
+
+def check_knowledge_base_guide():
+    path = os.path.join(ROOT_DIR, ".agent", "guides", "knowledge-base.md")
+    if not os.path.isfile(path):
+        return False, "Guide de base de connaissances absent"
+    with open(path, "r", encoding="utf-8") as f:
+        c = f.read()
+    return (
+        "index.md" in c and "log.md" in c and ".agent/memory/" in c
+    ), "Structure index/log ou séparation mémoire absente du guide wiki"
+
 def build_eval_suite():
     suite = []
 
@@ -134,6 +170,14 @@ def build_eval_suite():
     s4.add_check("Parité déterministe des adapters IA avec core/RULES.md", check_adapters_sync)
     s4.add_check("Pureté stylistique et absence de remplissage (anti-slop)", check_anti_slop)
     suite.append(s4)
+
+    # 5. Diagnostic, TDD, Revue et Garde-fou Shell
+    s5 = EvalScenario("ENG-02", "Diagnostic, TDD, Revue et Garde-fou Shell", "Méthode")
+    s5.add_check("Boucle de diagnostic et TDD dans testing-strategy.md", check_diagnostic_tdd_guide)
+    s5.add_check("Revue deux axes et preuves de PR dans la checklist 08", check_review_evidence_checklist)
+    s5.add_check("Garde-fou shell déterministe (guard-command.py)", check_guard_command)
+    s5.add_check("Guide wiki optionnel séparé de la mémoire", check_knowledge_base_guide)
+    suite.append(s5)
 
     return suite
 
