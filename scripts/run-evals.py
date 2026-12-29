@@ -158,6 +158,100 @@ def check_artex_doctrine():
         and "digest" in checklist
     ), "Cadre d'usage ARTEX incomplet dans le guide ou la checklist"
 
+def check_semgrep_critical_rules():
+    path = os.path.join(ROOT_DIR, ".semgrep.yml")
+    with open(path, "r", encoding="utf-8") as f:
+        c = f.read()
+    required = [
+        "bola-idor-unscoped-record-lookup",
+        "bola-idor-django-unscoped-query",
+        "ssrf-user-controlled-url",
+        "ssrf-user-controlled-url-python",
+        "forbid-sql-injection-python",
+        "forbid-command-injection",
+        "webhook-missing-signature-verification",
+        "webhook-timing-unsafe-signature-comparison",
+        "webhook-timing-unsafe-signature-comparison-python",
+        "jwt-ignore-expiration",
+        "forbid-hardcoded-secrets-patterns",
+        "forbid-hardcoded-credentials",
+        "money-float-assignment",
+        "money-float-arithmetic",
+    ]
+    missing = [rule for rule in required if rule not in c]
+    return not missing, f"Règles Semgrep manquantes : {missing}"
+
+def check_attack_surface_guide():
+    path = os.path.join(ROOT_DIR, ".agent", "guides", "attack-surface-audit.md")
+    if not os.path.isfile(path):
+        return False, "Guide d'audit de surface d'attaque absent"
+    with open(path, "r", encoding="utf-8") as f:
+        c = f.read().lower()
+    return (
+        "endpoints" in c
+        and "rôles" in c
+        and "flux de données" in c
+        and "hypothèses de confiance" in c
+        and "avant d'écrire du code" in c
+        and "avant une release" in c
+        and "7-question gate" in c
+    ), "Protocole d'audit de surface incomplet"
+
+def check_security_testing_guide():
+    path = os.path.join(ROOT_DIR, ".agent", "guides", "security-testing.md")
+    if not os.path.isfile(path):
+        return False, "Guide de tests de sécurité absent"
+    with open(path, "r", encoding="utf-8") as f:
+        c = f.read().lower()
+    return (
+        "tests/security" in c
+        and "inter-utilisateurs" in c
+        and "idempotence" in c
+        and "tokens" in c
+        and "semgrep" in c
+        and "7-question gate" in c
+        and "ci" in c
+    ), "Guide de tests de sécurité incomplet"
+
+def check_security_tests_checker():
+    script = os.path.join(ROOT_DIR, "scripts", "check-security-tests.py")
+    if not os.path.isfile(script):
+        return False, "Vérificateur check-security-tests.py absent"
+    res = subprocess.run([sys.executable, script, "--selftest"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    return res.returncode == 0, res.stdout + res.stderr
+
+def check_security_triage_priorities():
+    guide_path = os.path.join(ROOT_DIR, ".agent", "guides", "security-handbook.md")
+    checklist_path = os.path.join(ROOT_DIR, ".agent", "checklists", "03-securite-applicative-et-api.md")
+    with open(guide_path, "r", encoding="utf-8") as f:
+        guide = f.read()
+    with open(checklist_path, "r", encoding="utf-8") as f:
+        checklist = f.read()
+    return (
+        "7-Question Gate" in guide
+        and "Priorisation des constats validés" in guide
+        and "**P0 Critique**" in guide
+        and "**P1 Élevée**" in guide
+        and "P0" in checklist
+        and "check-security-tests.py" in checklist
+    ), "Priorisation 7-Question Gate ou intégration checklist incomplète"
+
+def check_ci_security_enforcement():
+    github_path = os.path.join(ROOT_DIR, "templates", ".github", "workflows", "ci.yml")
+    gitlab_path = os.path.join(ROOT_DIR, "templates", ".gitlab-ci.yml")
+    with open(github_path, "r", encoding="utf-8") as f:
+        github = f.read()
+    with open(gitlab_path, "r", encoding="utf-8") as f:
+        gitlab = f.read()
+    return (
+        "check-security-tests.py" in github
+        and "test:security" in github
+        and "semgrep --config .semgrep.yml" in github
+        and "check-security-tests.py" in gitlab
+        and "test:security" in gitlab
+        and "semgrep --config .semgrep.yml" in gitlab
+    ), "Exécution CI des tests de sécurité ou de Semgrep absente"
+
 def build_eval_suite():
     suite = []
 
@@ -200,6 +294,16 @@ def build_eval_suite():
     s6 = EvalScenario("SEC-02", "Cadre d'Usage du Pentest Autonome ARTEX", "Sécurité")
     s6.add_check("Cadre ARTEX présent dans le guide et la checklist", check_artex_doctrine)
     suite.append(s6)
+
+    # 7. Chaîne SAST, Surface d'Attaque, Tests de Sécurité et Triage 7-Question Gate
+    s7 = EvalScenario("SEC-03", "Chaîne de Sécurité Applicative Complète", "Sécurité")
+    s7.add_check("Règles Semgrep ciblées pour les six familles critiques", check_semgrep_critical_rules)
+    s7.add_check("Protocole d'audit de surface d'attaque complet", check_attack_surface_guide)
+    s7.add_check("Guide des tests de sécurité obligatoires complet", check_security_testing_guide)
+    s7.add_check("Vérificateur déterministe des tests de sécurité", check_security_tests_checker)
+    s7.add_check("Triage 7-Question Gate priorisé P0-P3", check_security_triage_priorities)
+    s7.add_check("Exécution bloquante en CI (tests de sécurité et Semgrep)", check_ci_security_enforcement)
+    suite.append(s7)
 
     return suite
 

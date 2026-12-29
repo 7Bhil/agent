@@ -52,3 +52,17 @@
   - Couplage interne : Supprimer les tests qui espionnent des méthodes privées ou mockent excessivement l'implémentation.
   - Doublons redondants : Fusionner les tests sans valeur ajoutée pour maintenir une suite d'exécution rapide.
   - Tests de caractérisation : Les purger dès que les tests cibles réels sont en place.
+
+---
+
+## 5. Tests de Sécurité Obligatoires (Exécutés en CI)
+
+- [ ] **Quatre familles présentes sous `tests/security/`** (voir `.agent/guides/security-testing.md`) :
+  - Contrôle d'accès inter-utilisateurs (BOLA/BFLA) avec au moins deux utilisateurs ou tenants.
+  - Validation stricte des entrées (champ inconnu, type incorrect, charges d'injection, taille).
+  - Idempotence et intégrité (`Idempotency-Key`, concurrence, rejeu webhook, montants en unités mineures).
+  - Tokens et sessions (expiration, signature, rotation, révocation, cookies `HttpOnly`/`Secure`/`SameSite`).
+- [ ] **Vérification et exécution bloquantes** :
+  - `python3 scripts/check-security-tests.py` passe en local et en CI.
+  - `npm run test:security` ou `pytest tests/security` est exécuté par la CI et bloque la fusion en cas d'échec.
+  - Aucun test de sécurité ignoré, supprimé ou affaibli pour faire passer la CI.

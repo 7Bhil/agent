@@ -23,8 +23,25 @@ automated_tests:
   script:
     - if [ -f "package.json" ]; then npm ci || npm install; fi
     - if grep -q "\"test\"" package.json 2>/dev/null; then npm test; fi
+    - if [ -f "scripts/check-security-tests.py" ]; then python3 scripts/check-security-tests.py; fi
+    - |
+      if [ -f "package.json" ] && grep -q '"test:security"' package.json 2>/dev/null; then
+        npm run test:security
+      elif [ -d "tests/security" ]; then
+        python3 -m pytest -q tests/security
+      fi
 
 security_audit:
   stage: security
   script:
     - if [ -f "package.json" ]; then npm audit --audit-level=high || true; fi
+
+semgrep_sast:
+  stage: security
+  image: python:3.12-slim
+  script:
+    - |
+      if [ -f ".semgrep.yml" ]; then
+        pip install --quiet semgrep
+        semgrep --config .semgrep.yml --severity ERROR --error --exclude node_modules --exclude .git --exclude dist --exclude build .
+      fi

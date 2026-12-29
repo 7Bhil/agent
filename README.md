@@ -85,7 +85,8 @@ Une ingénierie honnête explicite ses garanties réelles :
 - **Parité d'Adapters** : `python3 scripts/build-adapters.py --check` garantit que tous les fichiers assistants dérivent du Core sans dérive textuelle.
 - **Pureté Textuelle Anti-Slop** : `python3 scripts/audit-slop.py` bloque en pré-commit et CI le remplissage artificiel et les tics de langage IA.
 - **Zéro Émoji Garanti** : Scan binaire Unicode dans `scripts/test-kit.sh`.
-- **Analyse Statique Sécurité** : Détection des requêtes SQL concaténées et secrets JWT en dur via Semgrep (`.semgrep.yml`).
+- **Analyse Statique Sécurité Ciblée** : `.semgrep.yml` couvre BOLA/IDOR, SSRF, injections SQL/NoSQL/commande, webhooks, secrets, sessions JWT et logique financière ; exécution bloquante en CI.
+- **Tests de Sécurité Bloquants** : `scripts/check-security-tests.py` impose les quatre familles (accès inter-utilisateurs, validation, idempotence, tokens/sessions) et leur exécution en CI.
 - **Ordonnancement des Décisions** : Contrôle séquentiel strict des fichiers ADR (`docs/decisions/`).
 - **Garde-fou Shell** : `scripts/guard-command.py` bloque les commandes destructives (suppression hors projet, SQL destructif, force-push sur `main`), en CLI ou via `--hook` agnostique (JSON ou texte brut sur stdin).
 
@@ -93,6 +94,8 @@ Une ingénierie honnête explicite ses garanties réelles :
 - **Phase 0 d'Onboarding** : Exécution systématique des tests de caractérisation préalables au refactoring patrimonial ([`guides/onboard-codebase.md`](guides/onboard-codebase.md)).
 - **Rigueur Financière** : Manipulation monétaire exclusive en unités mineures et grand livre immuable à double entrée ([`stacks/fintech.md`](stacks/fintech.md)).
 - **Gestion du Cycle de Vie des Tests** : Arbitrage autonome pour ajouter des tests sur les cas limites et supprimer les tests de code déprécié ([`guides/testing-strategy.md`](guides/testing-strategy.md)).
+- **Audit de Surface d'Attaque** : Protocole de cartographie des endpoints, rôles, flux et hypothèses de confiance avant d'écrire du code ou avant une release ([`guides/attack-surface-audit.md`](guides/attack-surface-audit.md)).
+- **Tests de Sécurité et Triage** : Quatre familles obligatoires exécutées en CI ([`guides/security-testing.md`](guides/security-testing.md)) et constats filtrent la 7-Question Gate puis priorisés P0-P3 ([`guides/security-handbook.md`](guides/security-handbook.md)).
 
 ---
 
@@ -138,5 +141,5 @@ python3 scripts/audit-slop.py README.md guides/*.md stacks/*.md
 - **`.agent/memory/`** : Mémoire contextuelle modulaire (`project.md`, `user.md`, `constraints.md`, `current-state.md`).
 - **`docs/decisions/`** : Architecture Decision Records (ADR numérotés immuables).
 - **`DESIGN-SYSTEM.md`** : Tokens sémantiques, accessibilité WCAG 2.2 AA et les 4 états de chaque composant UI.
-- **`guides/`** : 10 guides approfondis (onboarding codebase, sécurité, observabilité, écriture sobre, base de connaissances optionnelle).
-- **`stacks/`** : 9 guides de frameworks ciblés (Node, React, Python, C++, Java, PHP, Fintech, Docker, DB).
+- **`guides/`** : 14 guides approfondis (onboarding codebase, sécurité, surface d'attaque, tests de sécurité, observabilité, écriture sobre, base de connaissances optionnelle).
+- **`stacks/`** : 10 guides de frameworks ciblés (Node, React, Python, C++, Java, PHP, Fintech, Docker, DB, client-serveur admin).
