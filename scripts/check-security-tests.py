@@ -21,7 +21,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-IGNORED_DIRS = {".git", "node_modules", "dist", "build", ".next", "coverage", "__pycache__"}
+IGNORED_DIRS = {
+    ".git", "node_modules", "dist", "build", ".next", "coverage", "__pycache__",
+    ".venv", "venv", "env", ".pytest_cache", ".tox",
+}
 
 APP_MANIFESTS = (
     "package.json",
@@ -98,7 +101,7 @@ def collect_security_test_files(project_dir: Path) -> list[Path]:
         name = path.name.lower()
         if ".security.test." in name or ".security.spec." in name:
             files.add(path)
-        elif name.startswith("test_") and "security" in name and path.suffix == ".py":
+        elif name.startswith(("test_", "tests_")) and "security" in name and path.suffix == ".py":
             files.add(path)
         elif name.endswith("_security_test" + path.suffix):
             files.add(path)
