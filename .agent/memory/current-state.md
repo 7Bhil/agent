@@ -5,14 +5,16 @@
 ---
 
 ## 1. Tâche Actuelle
-- **Objectif** : Intégration sélective des mécanismes de triage sécurité (inspirés de Claude-BugHunter).
-- **Périmètre** : Enrichissement de `.agent/guides/security-handbook.md` et `.agent/checklists/03-securite-applicative-et-api.md`.
+- **Objectif** : Intégration ciblée de `mattpocock/skills`, `garrytan/gstack` et `karpathy/llm-wiki` (ADR 0010).
+- **Branche** : `feature/integration-skills-agents`.
 
 ## 2. Actions Complétées
-- [x] Moteur de fuzzing évolutionnaire v2, guide `.agent/guides/evolutionary-computation.md`, optimiseur `scripts/optimize-prompts-ea.py` et ADR `0008`.
-- [x] Ajout du cycle d'audit en 5 phases et de la *7-Question Gate* dans `.agent/guides/security-handbook.md`.
-- [x] Ajout de la section de triage anti-faux-positifs dans `.agent/checklists/03-securite-applicative-et-api.md`.
-- [x] Validation intégrale de la suite d'intégrité `./scripts/test-kit.sh`.
+- [x] ADR 0010 et pointeurs conditionnels dans `core/RULES.md` et `BRAIN.md`.
+- [x] Diagnostic et TDD dans `.agent/guides/testing-strategy.md`.
+- [x] Revue deux axes, preuves de PR et rollback dans la checklist 08.
+- [x] Garde-fou `scripts/guard-command.py` (CLI et `--hook` agnostique) et gabarit de PR.
+- [x] Guide optionnel `.agent/guides/knowledge-base.md` séparé de `.agent/memory/`.
+- [x] Scénarios evals, contrôles `run-evals.py` et `test-kit.sh` mis à jour.
 
 ## 3. Prochaine Étape
-- Valider les modifications et committer sur `developp` si l'utilisateur le souhaite.
+- Valider `test-kit.sh`, committer sur la branche et fusionner sur `developp` après revue.
