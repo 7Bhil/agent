@@ -41,3 +41,31 @@
   - Cookies de session configurés avec les flags `HttpOnly`, `Secure`, `SameSite=Strict` ou `Lax`.
 - [ ] **Protection contre les attaques par force brute** :
   - Rate limiting sur les endpoints d'authentification (`/login`, `/register`, `/reset-password`).
+
+---
+
+## 4. Audit Dynamique & Pentesting Automatisé (Strix DAST et ARTEX)
+
+- [ ] **Détection proactive de Proof-of-Concept (PoC)** :
+  - Déclenchement automatique de tests d'intrusion dynamiques lors des pull requests (`strix-security.yml`).
+  - Validation que les failles de logique métier et d'autorisation BOLA sont testées dynamiquement avant mise en staging ou production.
+  - Résolution immédiate de tout PoC d'exploitation découvert sans ignorer les alertes critiques.
+- [ ] **Cadre ARTEX (audit autonome étendu)** :
+  - Autorisation écrite et périmètre (cibles, fenêtres, exclusions) consignés avant tout lancement.
+  - Fork identifié épinglé par commit ou digest d'image, exécuté dans un environnement isolé au réseau restreint.
+  - Clés LLM et budget d'appels hors dépôt ; constats soumis à la 7-Question Gate avant ticket ou correctif.
+  - Aucun déploiement ARTEX par défaut dans les projets clients (`install.sh` ne l'installe pas).
+
+---
+
+## 5. Triage & Validation Anti-Faux-Positifs (7-Question Gate)
+
+Avant de bloquer une livraison ou d'ouvrir un ticket de sécurité sur une alerte, valider les 7 critères :
+
+- [ ] **Preuve reproductible** : Requête, trace ou test démontrant la faille.
+- [ ] **Impact réel** : Risque concret (données, privilèges, finance, disponibilité).
+- [ ] **Périmètre confirmé** : Actif ou endpoint explicitement dans le périmètre du projet.
+- [ ] **Rupture de privilèges** : Franchissement avéré d'une frontière de rôle ou de tenant.
+- [ ] **Unicité** : Problème distinct d'un comportement attendu ou d'un doublon déjà tracé.
+- [ ] **Conséquences démontrées** : Exploitation prouvée au-delà de la simple théorie.
+- [ ] **Hors bruit** : Exclusion des alertes purement informationnelles ou non vérifiées.

@@ -160,3 +160,60 @@ app.use(cors({
   });
   ```
 - **Gestion des Secrets** : Valider toutes les variables d'environnement critiques au démarrage de l'application via un schéma (ex: `zod` ou `envalid`) et planter immédiatement si une variable manque (*Fail Fast*).
+
+---
+
+## 4. Tests d'Intrusion Dynamiques par Agents (Strix et ARTEX)
+
+En complément des analyses statiques (Semgrep, linters) qui analysent le code source à froid, un agent d'ingénierie senior intègre des tests d'intrusion dynamiques (DAST) via **Strix** :
+
+1. **Reconnaissance et exploitation réelle (PoC)** :
+   - Strix exécute des agents autonomes pour cartographier la surface d'attaque et valider concrètement l'exploitabilité des failles (BOLA, injection, CSRF) via des Proofs-of-Concept exécutables.
+2. **Exécution dans le cycle CI/CD (`.github/workflows/strix-security.yml`)** :
+   - Exécution ciblée sur le différentiel (`--scope-mode diff`) lors de chaque pull request.
+   - Isolation stricte des tests dans des environnements conteneurisés éphémères.
+3. **Traitement prioritaire** :
+   - Tout rapport généré sous `agent_runs/` avec une vulnérabilité confirmée doit être résolu avant la fusion du code sur `developp`.
+
+### 4.1 Cadre d'Usage d'ARTEX (Pentest Autonome Étendu)
+
+**ARTEX** (`Autumn-27/ARTEX`, supprimé le 2026-10-08 ; forks communautaires) est une plateforme de tests d'intrusion autonomes pilotée par LLM : backend Go, console Next.js intégrée, PostgreSQL, SDK `norma`, licence AGPL-3.0. Il n'est ni installé, ni déployé par `install.sh`.
+
+Conditions non négociables avant tout usage :
+
+1. **Autorisation écrite** : mandat explicite du propriétaire des cibles, périmètre (domaines, IP, plages horaires, exclusions) consigné dans le dossier d'audit. Aucune cible tierce n'est autorisée.
+2. **Source épinglée et isolée** : l'upstream officiel n'existe plus. Utiliser un fork identifié avec un commit ou un digest d'image épinglé, audité, exécuté dans un environnement jetable dont le réseau est restreint au périmètre.
+3. **Clés LLM hors dépôt** : fournisseur de modèle configuré par variables d'environnement, jamais commité, avec budget d'appels plafonné.
+4. **Preuves et triage** : chaque constat (requête HTTP, réponse, capture) passe la 7-Question Gate (section 5) avant ouverture de ticket ou correction. Un constat sans preuve reproductible est rejeté.
+5. **Conformité AGPL-3.0** : toute redistribution ou intégration dans un produit distribué respecte les obligations copyleft du fork utilisé.
+
+**Positionnement** : Strix reste l'outil par défaut pour un contrôle différentiel léger en CI sur une pull request. ARTEX s'envisage pour des audits étendus et encadrés (reconnaissance, surface web, campagnes multi-étapes) avec mandat écrit.
+
+---
+
+## 5. Protocole d'Audit & Validation Anti-Faux-Positifs (7-Question Gate)
+
+Inspiré des méthodologies d'audit offensif structuré (type Claude-BugHunter), ce protocole évite le bruit, les alertes théoriques et les faux positifs lors des revues de sécurité.
+
+### Cycle d'audit en 5 phases
+1. **Recon** : Identifier les points d'entrée exposés (routes HTTP, webhooks, tâches planifiées, services tiers).
+2. **Map & Rank** : Cartographier les paramètres critiques, les frontières d'authentification et les actifs à fort enjeu (paiement, PII, administration).
+3. **Hunt** : Tester systématiquement les classes de failles prioritaires (BOLA/IDOR, injections, Mass Assignment, SSRF, OAuth/JWT).
+4. **Validate** : Soumettre chaque constat à la *7-Question Gate* ci-dessous.
+5. **Report & Fix** : Documenter la preuve reproductible (requête, trace ou test unitaire) et appliquer le correctif.
+
+### La 7-Question Gate (Filtre de triage obligatoire)
+Avant de déclarer une vulnérabilité bloquante ou d'ouvrir un ticket de sécurité, le constat doit passer les 7 vérifications suivantes :
+
+1. **Preuve reproductible** : Existe-t-il une requête HTTP, un appel de fonction ou un test automatisé démontrant le comportement ?
+2. **Impact réel** : La faille correspond-elle à un risque concret (fuite de données, élévation de privilèges, perte financière, déni de service) ?
+3. **Périmètre confirmé** : L'actif, le service ou l'endpoint concerné fait-il partie du périmètre applicatif maîtrisé ?
+4. **Rupture de frontière de privilèges** : L'exploitation franchit-elle réellement une frontière d'autorisation entre deux rôles ou tenants distincts ?
+5. **Unicité** : Le problème est-il distinct d'un comportement documenté, d'un risque déjà accepté ou d'un doublon connu ?
+6. **Conséquences démontrées** : L'impact est-il prouvé au-delà d'une simple hypothèse théorique ?
+7. **Hors bruit informationnel** : Le constat évite-t-il les alertes de faible valeur sans vecteur d'exploitation (ex: en-tête mineur isolé, sortie brute de scanner non vérifiée) ?
+
+### Verdict de triage
+- **7/7 validés** : Vulnérabilité confirmée. Créer le test de régression et corriger avant fusion.
+- **Un critère échoue** : Rejeter le constat (faux positif ou hors périmètre) pour ne pas bloquer la livraison.
+- **Cas limite** : Escalader en revue humaine rapide pour décision go/no-go.

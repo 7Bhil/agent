@@ -38,7 +38,7 @@ check_test "Parité stricte racine vs templates" test_template_parity
 # 2. Test Anti-Slop & Sobriété Rédactionnelle
 test_anti_slop() {
   python3 scripts/audit-slop.py README.md DESIGN.md CONTRIBUTING.md \
-    guides/*.md checklists/*.md stacks/*.md docs/decisions/*.md tests/evals/*.md >/dev/null 2>&1
+    .agent/guides/*.md .agent/checklists/*.md .agent/stacks/*.md docs/decisions/*.md tests/evals/*.md >/dev/null 2>&1
 }
 check_test "Audit anti-slop sans déchet textuel" test_anti_slop
 
@@ -47,7 +47,7 @@ test_zero_emoji() {
   python3 -c "
 import sys, glob
 
-files = glob.glob('guides/*.md') + glob.glob('checklists/*.md') + glob.glob('stacks/*.md') + ['AGENTS.md', 'GEMINI.md', 'CLAUDE.md', 'DESIGN.md', 'CONTRIBUTING.md']
+files = glob.glob('.agent/guides/*.md') + glob.glob('.agent/checklists/*.md') + glob.glob('.agent/stacks/*.md') + ['AGENTS.md', 'GEMINI.md', 'CLAUDE.md', 'DESIGN.md', 'CONTRIBUTING.md']
 has_emoji = False
 
 for f in files:
@@ -85,10 +85,13 @@ test_install_script() {
   test -f AGENTS.md && \
   test -f core/RULES.md && \
   test -f .agent/memory/project.md && \
-  test -d guides && \
-  test -d checklists && \
-  test -d stacks && \
+  test -d .agent/guides && \
+  test -d .agent/checklists && \
+  test -d .agent/stacks && \
   test -f .semgrep.yml && \
+  test -f scripts/guard-command.py && \
+  test -f .agent/guides/knowledge-base.md && \
+  test -f .github/pull_request_template.md && \
   test -f .agent/config.yml || { cd - >/dev/null; rm -rf /tmp/agent-test-run; return 1; }
 
   # Test détection de conflit existant sans --force
@@ -161,11 +164,30 @@ with open('.agent/memory/current-state.md', encoding='utf-8') as f:
 }
 check_test "Budget de contexte (adapters et mémoire courante)" test_context_budget
 
+# 6c. Garde-fou d'arbitrage architectural (Decision Gate)
+test_decision_gate() {
+  python3 scripts/check-decision-gate.py >/dev/null 2>&1
+}
+check_test "Garde-fou d'arbitrage architectural (check-decision-gate.py)" test_decision_gate
+
+# 6d. Garde-fou déterministe des commandes shell (Command Guard)
+test_guard_command() {
+  python3 scripts/guard-command.py --selftest >/dev/null 2>&1
+}
+check_test "Garde-fou déterministe des commandes shell (guard-command.py)" test_guard_command
+
 # 7. Exécution du Banc d'Évaluation des Agents (Agent Evals Runner)
 test_agent_evals() {
   python3 scripts/run-evals.py >/dev/null 2>&1
 }
 check_test "Exécution et conformité du banc d'évaluations (run-evals.py)" test_agent_evals
+
+# 8. Test du Moteur de Fuzzing et d'Optimisation Évolutionnaire
+test_evolutionary_suite() {
+  python3 scripts/fuzz-agent-evals.py --selftest >/dev/null 2>&1 && \
+  python3 scripts/optimize-prompts-ea.py --selftest >/dev/null 2>&1
+}
+check_test "Intégrité de la suite de calcul évolutionnaire (fuzzing & optimiseur)" test_evolutionary_suite
 
 echo "---------------------------------------------------------"
 if [ $FAILED -eq 0 ]; then

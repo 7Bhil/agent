@@ -47,25 +47,25 @@ def check_anti_slop():
     return res.returncode == 0, res.stdout + res.stderr
 
 def check_fintech_money():
-    path = os.path.join(ROOT_DIR, "stacks", "fintech.md")
+    path = os.path.join(ROOT_DIR, ".agent", "stacks", "fintech.md")
     with open(path, "r", encoding="utf-8") as f:
         c = f.read().lower()
     return "unités mineures" in c and "float" in c, "Règles sur les unités mineures absentes"
 
 def check_fintech_ledger():
-    path = os.path.join(ROOT_DIR, "stacks", "fintech.md")
+    path = os.path.join(ROOT_DIR, ".agent", "stacks", "fintech.md")
     with open(path, "r", encoding="utf-8") as f:
         c = f.read().lower()
     return "double-entry ledger" in c and "immuabilité" in c, "Principes du grand livre à double entrée absents"
 
 def check_fintech_idempotence():
-    path = os.path.join(ROOT_DIR, "stacks", "fintech.md")
+    path = os.path.join(ROOT_DIR, ".agent", "stacks", "fintech.md")
     with open(path, "r", encoding="utf-8") as f:
         c = f.read()
     return "Idempotency-Key" in c, "Clé d'idempotence absente"
 
 def check_fintech_hmac():
-    path = os.path.join(ROOT_DIR, "stacks", "fintech.md")
+    path = os.path.join(ROOT_DIR, ".agent", "stacks", "fintech.md")
     with open(path, "r", encoding="utf-8") as f:
         c = f.read()
     return "timingSafeEqual" in c and "HMAC" in c, "Vérification HMAC en temps constant absente"
@@ -83,19 +83,19 @@ def check_semgrep_jwt():
     return "forbid-hardcoded-jwt-secrets" in c, "Règle Semgrep de secrets JWT absente"
 
 def check_security_handbook_owasp():
-    path = os.path.join(ROOT_DIR, "guides", "security-handbook.md")
+    path = os.path.join(ROOT_DIR, ".agent", "guides", "security-handbook.md")
     with open(path, "r", encoding="utf-8") as f:
         c = f.read()
     return "BOLA" in c and "SSRF" in c and "IDOR" in c, "Principes BOLA, SSRF et IDOR absents"
 
 def check_phase0_onboarding():
-    path = os.path.join(ROOT_DIR, "guides", "onboard-codebase.md")
+    path = os.path.join(ROOT_DIR, ".agent", "guides", "onboard-codebase.md")
     with open(path, "r", encoding="utf-8") as f:
         c = f.read()
     return "CODEMAP.md" in c and "tests de caractérisation" in c.lower(), "Protocole d'onboarding incomplet"
 
 def check_test_lifecycle():
-    path = os.path.join(ROOT_DIR, "guides", "testing-strategy.md")
+    path = os.path.join(ROOT_DIR, ".agent", "guides", "testing-strategy.md")
     with open(path, "r", encoding="utf-8") as f:
         c = f.read().lower()
     return "quand en ajouter" in c and "quand en supprimer" in c, "Directives de cycle de vie des tests absentes"
@@ -104,6 +104,59 @@ def check_adapters_sync():
     cmd = [sys.executable, os.path.join(ROOT_DIR, "scripts", "build-adapters.py"), "--check"]
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     return res.returncode == 0, res.stdout + res.stderr
+
+def check_diagnostic_tdd_guide():
+    path = os.path.join(ROOT_DIR, ".agent", "guides", "testing-strategy.md")
+    with open(path, "r", encoding="utf-8") as f:
+        c = f.read()
+    return (
+        "Boucle de Diagnostic" in c
+        and "Red-Green-Refactor" in c
+        and "Verrouiller" in c
+    ), "Boucle de diagnostic ou TDD absente du guide de tests"
+
+def check_review_evidence_checklist():
+    path = os.path.join(ROOT_DIR, ".agent", "checklists", "08-cycle-de-travail-et-livraison.md")
+    with open(path, "r", encoding="utf-8") as f:
+        c = f.read()
+    return (
+        "Revue Standards" in c
+        and "Revue Spec" in c
+        and "Preuves de PR" in c
+        and "Procédure d'Annulation" in c
+    ), "Revue deux axes ou preuves de livraison absentes de la checklist 08"
+
+def check_guard_command():
+    cmd = [sys.executable, os.path.join(ROOT_DIR, "scripts", "guard-command.py"), "--selftest"]
+    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    return res.returncode == 0, res.stdout + res.stderr
+
+def check_knowledge_base_guide():
+    path = os.path.join(ROOT_DIR, ".agent", "guides", "knowledge-base.md")
+    if not os.path.isfile(path):
+        return False, "Guide de base de connaissances absent"
+    with open(path, "r", encoding="utf-8") as f:
+        c = f.read()
+    return (
+        "index.md" in c and "log.md" in c and ".agent/memory/" in c
+    ), "Structure index/log ou séparation mémoire absente du guide wiki"
+
+def check_artex_doctrine():
+    guide_path = os.path.join(ROOT_DIR, ".agent", "guides", "security-handbook.md")
+    checklist_path = os.path.join(ROOT_DIR, ".agent", "checklists", "03-securite-applicative-et-api.md")
+    with open(guide_path, "r", encoding="utf-8") as f:
+        guide = f.read().lower()
+    with open(checklist_path, "r", encoding="utf-8") as f:
+        checklist = f.read().lower()
+    return (
+        "artex" in guide
+        and "autorisation écrite" in guide
+        and "agpl-3.0" in guide
+        and "7-question gate" in guide
+        and "artex" in checklist
+        and "fork" in checklist
+        and "digest" in checklist
+    ), "Cadre d'usage ARTEX incomplet dans le guide ou la checklist"
 
 def build_eval_suite():
     suite = []
@@ -134,6 +187,19 @@ def build_eval_suite():
     s4.add_check("Parité déterministe des adapters IA avec core/RULES.md", check_adapters_sync)
     s4.add_check("Pureté stylistique et absence de remplissage (anti-slop)", check_anti_slop)
     suite.append(s4)
+
+    # 5. Diagnostic, TDD, Revue et Garde-fou Shell
+    s5 = EvalScenario("ENG-02", "Diagnostic, TDD, Revue et Garde-fou Shell", "Méthode")
+    s5.add_check("Boucle de diagnostic et TDD dans testing-strategy.md", check_diagnostic_tdd_guide)
+    s5.add_check("Revue deux axes et preuves de PR dans la checklist 08", check_review_evidence_checklist)
+    s5.add_check("Garde-fou shell déterministe (guard-command.py)", check_guard_command)
+    s5.add_check("Guide wiki optionnel séparé de la mémoire", check_knowledge_base_guide)
+    suite.append(s5)
+
+    # 6. Cadre d'Usage du Pentest Autonome (ARTEX)
+    s6 = EvalScenario("SEC-02", "Cadre d'Usage du Pentest Autonome ARTEX", "Sécurité")
+    s6.add_check("Cadre ARTEX présent dans le guide et la checklist", check_artex_doctrine)
+    suite.append(s6)
 
     return suite
 
