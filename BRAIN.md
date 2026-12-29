@@ -18,14 +18,27 @@ Les informations sont réparties selon leur responsabilité dans `.agent/memory/
 
 ---
 
-## 2. Configuration & Paramétrage Actif
+## 2. Guides à Chargement Conditionnel
+Ne charger un guide que lorsque la tâche déclenche le motif correspondant :
+
+| Déclencheur | Module | Contenu |
+| :--- | :--- | :--- |
+| Diagnostic de bug, test rouge | [`.agent/guides/testing-strategy.md`](.agent/guides/testing-strategy.md) | Boucle de diagnostic, TDD par tranche verticale. |
+| Revue de code, livraison | [`.agent/checklists/02-qualite-et-clean-code.md`](.agent/checklists/02-qualite-et-clean-code.md), [`.agent/checklists/08-cycle-de-travail-et-livraison.md`](.agent/checklists/08-cycle-de-travail-et-livraison.md) | Revue deux axes, preuves de PR, rollback. |
+| Base de connaissances durable | [`.agent/guides/knowledge-base.md`](.agent/guides/knowledge-base.md) | Wiki markdown optionnel hors `.agent/memory/`. |
+| Commande shell destructive | [`scripts/guard-command.py`](scripts/guard-command.py) | Garde-fou shell déterministe. |
+
+---
+
+## 3. Configuration & Paramétrage Actif
 - Fichier de configuration maître : [`.agent/config.yml`](.agent/config.yml).
 - Preset utilisateur appliqué : [`presets/7bhil.md`](presets/7bhil.md).
 - Cadre de Design System : [`DESIGN.md`](DESIGN.md).
 
 ---
 
-## 3. Protocole Immédiat pour l'Agent
+## 4. Protocole Immédiat pour l'Agent
 1. Consulter [`.agent/memory/current-state.md`](.agent/memory/current-state.md) pour identifier la tâche en cours.
 2. Appliquer les 5 phases du Core ([`core/RULES.md`](core/RULES.md)).
-3. En fin d'intervention, mettre à jour uniquement [`.agent/memory/current-state.md`](.agent/memory/current-state.md) et, si un arbitrage majeur est intervenu, consigner un ADR dans `docs/decisions/`.
+3. Avant une passation ou une compaction de contexte, mettre à jour `.agent/memory/current-state.md` comme handoff compact sous 40 lignes.
+4. En fin d'intervention, mettre à jour uniquement [`.agent/memory/current-state.md`](.agent/memory/current-state.md) et, si un arbitrage majeur est intervenu, consigner un ADR dans `docs/decisions/`.

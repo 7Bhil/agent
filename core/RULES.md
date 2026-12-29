@@ -9,6 +9,7 @@ Ces règles sont indépendantes des préférences personnelles d'un développeur
 > 2. **Avant toute modification de fichier** : formuler un diagnostic explicite (cause racine, périmètre d'impact, fichiers concernés) et appliquer les gardes-fous (pas de `any`, zéro invention d'API, tests préalables, sécurité par défaut).
 > 3. **En fin d'intervention ayant modifié des fichiers** : mettre à jour `.agent/memory/current-state.md`. Une question, une explication ou un avis sans modification ne déclenche aucune écriture.
 > 4. **Mémoire bornée** : `current-state.md` reste sous 40 lignes. Il décrit l'état présent, pas l'historique (celui-ci est dans `git log`).
+> 5. **Guides conditionnels (charger seulement au besoin)** : diagnostic de bug ou test rouge -> `.agent/guides/testing-strategy.md` ; revue de code -> `.agent/checklists/02-qualite-et-clean-code.md` et `.agent/checklists/08-cycle-de-travail-et-livraison.md` ; base de connaissances durable -> `.agent/guides/knowledge-base.md` ; commande destructive -> `scripts/guard-command.py`.
 
 ---
 

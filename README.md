@@ -87,6 +87,7 @@ Une ingénierie honnête explicite ses garanties réelles :
 - **Zéro Émoji Garanti** : Scan binaire Unicode dans `scripts/test-kit.sh`.
 - **Analyse Statique Sécurité** : Détection des requêtes SQL concaténées et secrets JWT en dur via Semgrep (`.semgrep.yml`).
 - **Ordonnancement des Décisions** : Contrôle séquentiel strict des fichiers ADR (`docs/decisions/`).
+- **Garde-fou Shell** : `scripts/guard-command.py` bloque les commandes destructives (suppression hors projet, SQL destructif, force-push sur `main`), en CLI ou via `--hook` agnostique (JSON ou texte brut sur stdin).
 
 ### Garanties Portées par les Instructions d'Agents
 - **Phase 0 d'Onboarding** : Exécution systématique des tests de caractérisation préalables au refactoring patrimonial ([`guides/onboard-codebase.md`](guides/onboard-codebase.md)).
@@ -137,5 +138,5 @@ python3 scripts/audit-slop.py README.md guides/*.md stacks/*.md
 - **`.agent/memory/`** : Mémoire contextuelle modulaire (`project.md`, `user.md`, `constraints.md`, `current-state.md`).
 - **`docs/decisions/`** : Architecture Decision Records (ADR numérotés immuables).
 - **`DESIGN-SYSTEM.md`** : Tokens sémantiques, accessibilité WCAG 2.2 AA et les 4 états de chaque composant UI.
-- **`guides/`** : 9 guides approfondis (onboarding codebase, sécurité, observabilité, écriture sobre).
+- **`guides/`** : 10 guides approfondis (onboarding codebase, sécurité, observabilité, écriture sobre, base de connaissances optionnelle).
 - **`stacks/`** : 9 guides de frameworks ciblés (Node, React, Python, C++, Java, PHP, Fintech, Docker, DB).

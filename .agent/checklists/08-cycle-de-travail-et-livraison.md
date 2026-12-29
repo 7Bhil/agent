@@ -1,5 +1,7 @@
 # Checklist d'Exécution & Cycle de Travail Senior (WORKFLOW.md)
 
+*Sources d'inspiration : `mattpocock/skills`, `garrytan/gstack`*
+
 Cette grille guide l'agent et le développeur à travers les 8 étapes rigoureuses d'un cycle de livraison.
 Pour chaque point, l'agent doit évaluer explicitement l'état : **DONE**, **FAILED**, **NOT APPLICABLE** (N/A) ou **BLOCKED**.
 
@@ -14,7 +16,7 @@ Pour chaque point, l'agent doit évaluer explicitement l'état : **DONE**, **FAI
 ---
 
 ## 2. Cadrage & Planification (Planning)
-- [ ] **Diagnostic de Cause Racine** : Mécanisme précis défaillant identifié sans se limiter au symptôme (`DONE`).
+- [ ] **Diagnostic de Cause Racine** : Mécanisme précis défaillant identifié sans se limiter au symptôme (`DONE`). En cas de bug difficile, suivre la boucle de diagnostic de `.agent/guides/testing-strategy.md`.
 - [ ] **Périmètre d'Impact** : Liste des modules, routes et contrats affectés établie (`DONE`).
 - [ ] **Évaluation ADR** : Arbitrage architectural durable formalisé si nécessaire dans `docs/decisions/` (`DONE` / `N/A`).
 
@@ -31,6 +33,7 @@ Pour chaque point, l'agent doit évaluer explicitement l'état : **DONE**, **FAI
 ## 4. Stratégie de Tests (Testing)
 - [ ] **Nominal & Limites** : Cas nominal couvert avec au minimum 2 cas limites (null, vide, accès refusé) (`DONE`).
 - [ ] **Reproduction Préalable** : En cas de bug (`fix`), test reproduisant le bug au rouge avant correctif (`DONE` / `N/A`).
+- [ ] **TDD par Tranche Verticale** : Un test rouge à la fois, code minimal au vert, puis refactor (`DONE` / `N/A`).
 - [ ] **Nettoyage Actif** : Suppression propre des tests associés aux fonctionnalités dépréciées (`DONE` / `N/A`).
 
 ---
@@ -43,6 +46,9 @@ Pour chaque point, l'agent doit évaluer explicitement l'état : **DONE**, **FAI
 ---
 
 ## 6. Revue & Contrôles Déterministes (Review)
+- [ ] **Revue Standards** : Le diff respecte les conventions du dépôt et la checklist 02 (clean code, erreurs, typage) (`DONE`).
+- [ ] **Revue Spec** : Le diff implémente fidèlement la demande ou la spec d'origine, sans dérive de périmètre (`DONE`). Effectuer les deux revues en passes distinctes.
+- [ ] **Garde-fou Shell** : Commandes destructives contrôlées par `scripts/guard-command.py` en CLI ou via `--hook` selon le mécanisme natif de l'agent (`DONE` / `N/A`).
 - [ ] **Audit Anti-Slop** : `python3 scripts/audit-slop.py` validé sans aucun tic de langage (`DONE`).
 - [ ] **Harnais de Test** : `scripts/test-kit.sh` et `scripts/run-evals.py` exécutés avec succès (`DONE`).
 - [ ] **Analyse Statique** : Conformité aux règles Semgrep `.semgrep.yml` (`DONE` / `N/A`).
@@ -51,6 +57,7 @@ Pour chaque point, l'agent doit évaluer explicitement l'état : **DONE**, **FAI
 
 ## 7. Documentation & Mémoire (Documentation)
 - [ ] **Mémoire Structurée** : Mise à jour de `.agent/memory/current-state.md` (`DONE`).
+- [ ] **Handoff Compact** : Avant passation ou compaction, `current-state.md` résume l'état présent sous 40 lignes (`DONE` / `N/A`).
 - [ ] **Index Opérationnel** : `BRAIN.md` vérifié et pointant vers les modules appropriés (`DONE`).
 - [ ] **Code Self-Documented** : Nommage métier explicite sans commentaires redondants (`DONE`).
 
@@ -59,3 +66,5 @@ Pour chaque point, l'agent doit évaluer explicitement l'état : **DONE**, **FAI
 ## 8. Livraison & Intégration (Delivery)
 - [ ] **Conventions de Commit** : Messages rédigés selon la convention de `.agent/config.yml` (`DONE`).
 - [ ] **Stratégie de Branche** : Branche thématique testée puis fusionnée sur la branche d'intégration (`DONE`).
+- [ ] **Preuves de PR** : La description indique ce qui a été testé, les commandes exécutées et le résultat (`DONE`).
+- [ ] **Procédure d'Annulation** : Le rollback ou la marche arrière est documenté pour tout changement risqué (`DONE` / `N/A`).
