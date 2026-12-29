@@ -141,6 +141,23 @@ def check_knowledge_base_guide():
         "index.md" in c and "log.md" in c and ".agent/memory/" in c
     ), "Structure index/log ou séparation mémoire absente du guide wiki"
 
+def check_artex_doctrine():
+    guide_path = os.path.join(ROOT_DIR, ".agent", "guides", "security-handbook.md")
+    checklist_path = os.path.join(ROOT_DIR, ".agent", "checklists", "03-securite-applicative-et-api.md")
+    with open(guide_path, "r", encoding="utf-8") as f:
+        guide = f.read().lower()
+    with open(checklist_path, "r", encoding="utf-8") as f:
+        checklist = f.read().lower()
+    return (
+        "artex" in guide
+        and "autorisation écrite" in guide
+        and "agpl-3.0" in guide
+        and "7-question gate" in guide
+        and "artex" in checklist
+        and "fork" in checklist
+        and "digest" in checklist
+    ), "Cadre d'usage ARTEX incomplet dans le guide ou la checklist"
+
 def build_eval_suite():
     suite = []
 
@@ -178,6 +195,11 @@ def build_eval_suite():
     s5.add_check("Garde-fou shell déterministe (guard-command.py)", check_guard_command)
     s5.add_check("Guide wiki optionnel séparé de la mémoire", check_knowledge_base_guide)
     suite.append(s5)
+
+    # 6. Cadre d'Usage du Pentest Autonome (ARTEX)
+    s6 = EvalScenario("SEC-02", "Cadre d'Usage du Pentest Autonome ARTEX", "Sécurité")
+    s6.add_check("Cadre ARTEX présent dans le guide et la checklist", check_artex_doctrine)
+    suite.append(s6)
 
     return suite
 
