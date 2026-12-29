@@ -46,6 +46,8 @@ testing:
   allow_any: false
   require_characterization_before_refactor: true
   forbid_skipped_tests_in_ci: true
+  security_tests_required: true
+  security_tests_checker: "scripts/check-security-tests.py"
 
 # 6. Évaluations & Banc d'Essai
 evaluation:

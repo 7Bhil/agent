@@ -27,6 +27,9 @@ Ne charger un guide que lorsque la tâche déclenche le motif correspondant :
 | Revue de code, livraison | [`.agent/checklists/02-qualite-et-clean-code.md`](.agent/checklists/02-qualite-et-clean-code.md), [`.agent/checklists/08-cycle-de-travail-et-livraison.md`](.agent/checklists/08-cycle-de-travail-et-livraison.md) | Revue deux axes, preuves de PR, rollback. |
 | Base de connaissances durable | [`.agent/guides/knowledge-base.md`](.agent/guides/knowledge-base.md) | Wiki markdown optionnel hors `.agent/memory/`. |
 | Commande shell destructive | [`scripts/guard-command.py`](scripts/guard-command.py) | Garde-fou shell déterministe. |
+| Audit de surface (avant codage/release) | [`.agent/guides/attack-surface-audit.md`](.agent/guides/attack-surface-audit.md) | Endpoints, rôles, flux de données, hypothèses de confiance. |
+| Tests de sécurité en CI | [`.agent/guides/security-testing.md`](.agent/guides/security-testing.md), [`scripts/check-security-tests.py`](scripts/check-security-tests.py) | Quatre familles obligatoires et exécution bloquante. |
+| SAST ciblé et triage | [`.semgrep.yml`](.semgrep.yml), [`.agent/guides/security-handbook.md`](.agent/guides/security-handbook.md) | Règles par famille de risque et 7-Question Gate priorisée P0-P3. |
 
 ---
 

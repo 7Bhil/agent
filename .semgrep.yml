@@ -1,25 +1,267 @@
 rules:
   - id: forbid-console-log-in-production
-    patterns:
-      - pattern: console.log(...)
-    message: "L'utilisation de console.log est déconseillée en production. Utilisez un logger structuré JSON."
     languages: [javascript, typescript]
     severity: WARNING
+    message: "L'utilisation de console.log est déconseillée en production. Utilisez un logger structuré JSON."
+    patterns:
+      - pattern: console.log(...)
 
   - id: forbid-hardcoded-jwt-secrets
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Ne jamais coder un secret JWT en dur. Utilisez une variable d'environnement issue de process.env."
     patterns:
       - pattern-either:
           - pattern: jwt.sign(..., "...", ...)
           - pattern: jwt.verify(..., "...", ...)
-    message: "Ne jamais coder un secret JWT en dur. Utilisez une variable d'environnement issue de process.env."
-    languages: [javascript, typescript]
-    severity: ERROR
 
   - id: forbid-raw-sql-concatenation
-    patterns:
-      - pattern-either:
-          - pattern: $DB.query(`... ${$VAR} ...`)
-          - pattern: $DB.raw(`... ${$VAR} ...`)
-    message: "Risque d'injection SQL via concaténation directe de template string. Utilisez des requêtes préparées avec paramètres typés."
     languages: [javascript, typescript]
     severity: ERROR
+    message: "Risque d'injection SQL via concaténation directe de template string. Utilisez des requêtes préparées avec paramètres typés."
+    patterns:
+      - pattern-either:
+          - pattern: $DB.query(`...${$VAR}...`)
+          - pattern: $DB.raw(`...${$VAR}...`)
+
+  - id: forbid-sql-concatenation-js
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Risque d'injection SQL via concaténation de chaîne. Utilisez des requêtes préparées avec paramètres typés."
+    patterns:
+      - pattern-either:
+          - pattern: $DB.query($LEFT + $RIGHT)
+          - pattern: $DB.raw($LEFT + $RIGHT)
+      - metavariable-regex:
+          metavariable: $LEFT
+          regex: '^["`]'
+
+  - id: forbid-sql-injection-python
+    languages: [python]
+    severity: ERROR
+    message: "Risque d'injection SQL en Python via f-string, concaténation ou formatage %. Utilisez des paramètres liés (execute(sql, (param,)))."
+    patterns:
+      - pattern-either:
+          - pattern: $RECV.execute(f"...", ...)
+          - pattern: $RECV.execute($SQL + $X, ...)
+          - pattern: $RECV.execute($SQL % $X, ...)
+          - pattern: $RECV.execute($SQL.format(...), ...)
+
+  - id: nosql-query-object-from-request
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Objet de requête utilisateur passé directement à une requête NoSQL (risque d'injection d'opérateurs). Validez et projetez les champs autorisés."
+    patterns:
+      - pattern-either:
+          - pattern: $MODEL.find(req.body)
+          - pattern: $MODEL.findOne(req.body)
+          - pattern: $MODEL.find(req.query)
+          - pattern: $MODEL.findOne(req.query)
+          - pattern: $MODEL.deleteMany(req.body)
+          - pattern: $MODEL.updateMany(req.body, ...)
+
+  - id: bola-idor-unscoped-record-lookup
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Recherche d'enregistrement par identifiant issu de la requête sans filtre de propriétaire ou de tenant (BOLA/IDOR). Ajoutez tenantId/ownerId dans le where."
+    patterns:
+      - pattern-either:
+          - pattern: "$MODEL.findUnique({ where: $WHERE })"
+          - pattern: "$MODEL.findFirst({ where: $WHERE })"
+          - pattern: "$MODEL.update({ where: $WHERE }, ...)"
+          - pattern: "$MODEL.delete({ where: $WHERE }, ...)"
+      - metavariable-regex:
+          metavariable: $WHERE
+          regex: '(?is)^(?!.*\b(tenant|owner|org|user|account|workspace)\w*\b).*\{.*\bid\s*:\s*(req|request|ctx|context)\.(params|query|body)\.'
+
+  - id: bola-idor-django-unscoped-query
+    languages: [python]
+    severity: ERROR
+    message: "Requête Django par identifiant issu de la requête sans filtre de propriétaire ou de tenant (BOLA/IDOR). Ajoutez owner=request.user ou tenant_id=request.tenant."
+    patterns:
+      - pattern-either:
+          - pattern: $MODEL.objects.get(id=$ID)
+          - pattern: $MODEL.objects.filter(id=$ID).first()
+          - pattern: $MODEL.objects.filter(id=$ID).get()
+      - metavariable-regex:
+          metavariable: $ID
+          regex: '.*request\.(GET|POST|data|args|query_params|json).*'
+
+  - id: ssrf-user-controlled-url
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Requête sortante vers une URL contrôlée par l'utilisateur (SSRF). Appliquez une liste blanche de domaines et bloquez les IP privées."
+    patterns:
+      - pattern-either:
+          - pattern: fetch($URL)
+          - pattern: fetch($URL, ...)
+          - pattern: axios.get($URL, ...)
+          - pattern: axios.post($URL, ...)
+          - pattern: $HTTP.get($URL, ...)
+          - pattern: http.get($URL, ...)
+          - pattern: https.get($URL, ...)
+      - metavariable-regex:
+          metavariable: $URL
+          regex: '.*(req|request)\.(query|body|params).*'
+
+  - id: ssrf-user-controlled-url-python
+    languages: [python]
+    severity: ERROR
+    message: "Requête sortante vers une URL contrôlée par l'utilisateur (SSRF). Appliquez une liste blanche de domaines et bloquez les IP privées."
+    patterns:
+      - pattern-either:
+          - pattern: requests.get($URL, ...)
+          - pattern: requests.post($URL, ...)
+          - pattern: requests.put($URL, ...)
+          - pattern: requests.request(..., $URL, ...)
+          - pattern: httpx.get($URL, ...)
+          - pattern: httpx.post($URL, ...)
+          - pattern: urllib.request.urlopen($URL, ...)
+      - metavariable-regex:
+          metavariable: $URL
+          regex: '.*request\.(args|form|json|GET|POST|data|query_params).*'
+
+  - id: forbid-command-injection
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Exécution shell avec interpolation d'une entrée utilisateur (injection de commande). Utilisez execFile/spawn avec des arguments séparés et validés."
+    patterns:
+      - pattern-either:
+          - pattern: exec(`...${$INPUT}...`)
+          - pattern: execSync(`...${$INPUT}...`)
+          - pattern: $CP.exec(`...${$INPUT}...`)
+          - pattern: $CP.execSync(`...${$INPUT}...`)
+      - metavariable-regex:
+          metavariable: $INPUT
+          regex: '(?i).*(req|request|params|query|body|input|user).*'
+
+  - id: forbid-command-injection-python
+    languages: [python]
+    severity: ERROR
+    message: "Exécution shell avec une entrée dynamique (injection de commande). Utilisez subprocess.run avec une liste d'arguments et shell=False."
+    patterns:
+      - pattern-either:
+          - pattern: os.system($CMD)
+          - pattern: os.popen($CMD)
+          - pattern: subprocess.$FUNC($CMD, ..., shell=True, ...)
+      - metavariable-regex:
+          metavariable: $CMD
+          regex: '^(f["'']|.*(request\.|input\(|user)).*'
+
+  - id: webhook-missing-signature-verification
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Handler de webhook qui lit req.body sans vérification de signature. Vérifiez la signature sur le corps brut avec timingSafeEqual ou constructEvent."
+    patterns:
+      - pattern-either:
+          - pattern-inside: $APP.post($PATH, ...)
+          - pattern-inside: $APP.all($PATH, ...)
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '(?i).*(webhook|callback|hook).*'
+      - pattern: req.body
+      - pattern-not-inside: $VERIFY.constructEvent(...)
+      - pattern-not-inside: $VERIFY.verify(...)
+      - pattern-not-inside: $CRYPTO.timingSafeEqual(...)
+      - pattern-not-inside: hmac.compare_digest(...)
+
+  - id: webhook-timing-unsafe-signature-comparison-python
+    languages: [python]
+    severity: ERROR
+    message: "Comparaison de signature non constante dans le temps (==). Utilisez hmac.compare_digest."
+    patterns:
+      - pattern-either:
+          - pattern: hmac.new(...).hexdigest() == $SIG
+          - pattern: $SIG == hmac.new(...).hexdigest()
+          - pattern: hmac.new(...).digest() == $SIG
+          - pattern: $SIG == hmac.new(...).digest()
+
+  - id: webhook-timing-unsafe-signature-comparison
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Comparaison de signature non constante dans le temps (== ou ===). Utilisez crypto.timingSafeEqual."
+    patterns:
+      - pattern-either:
+          - pattern: $HMAC.digest(...) === $SIG
+          - pattern: $HMAC.digest(...) == $SIG
+          - pattern: $SIG === $HMAC.digest(...)
+          - pattern: $SIG == $HMAC.digest(...)
+
+  - id: jwt-ignore-expiration
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Vérification JWT avec ignoreExpiration activé. Laissez l'expiration obligatoire et rejetez les jetons expirés."
+    patterns:
+      - pattern-either:
+          - pattern: "jwt.verify($TOKEN, $SECRET, { ..., ignoreExpiration: true, ... })"
+          - pattern: "jwt.verify($TOKEN, $SECRET, { ..., ignoreExpiration: true, ... }, ...)"
+
+  - id: forbid-hardcoded-secrets-patterns
+    languages: [generic]
+    severity: ERROR
+    message: "Secret ou clé privée potentiellement codé en dur. Déplacez-le dans un gestionnaire de secrets ou une variable d'environnement."
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/tests/**"
+        - "**/*.test.*"
+        - "**/*.spec.*"
+        - "**/node_modules/**"
+        - "**/dist/**"
+        - "**/build/**"
+        - "**/*.lock"
+        - "**/package-lock.json"
+        - "**/pnpm-lock.yaml"
+        - "**/yarn.lock"
+        - "**/*.min.js"
+    patterns:
+      - pattern-regex: '(AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|glpat-[A-Za-z0-9_-]{20,}|sk_live_[0-9A-Za-z]{16,}|sk_test_[0-9A-Za-z]{16,}|xox[baprs]-[0-9A-Za-z-]{10,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)'
+
+  - id: forbid-hardcoded-credentials
+    languages: [javascript, typescript, python]
+    severity: ERROR
+    message: "Identifiant ou secret codé en dur. Utilisez une variable d'environnement validée au démarrage ou un gestionnaire de secrets."
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/tests/**"
+        - "**/*.test.*"
+        - "**/*.spec.*"
+        - "**/node_modules/**"
+        - "**/dist/**"
+        - "**/build/**"
+    patterns:
+      - pattern-either:
+          - pattern: $VAR = "..."
+          - pattern: "$VAR = '...'"
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: '(?i)^(?!.*(example|placeholder|dummy|mock|fake|test)).*(password|passwd|secret|api_?key|token|private_?key|access_?key).*$'
+
+  - id: money-float-assignment
+    languages: [javascript, typescript, python]
+    severity: ERROR
+    message: "Conversion d'un montant en flottant. Manipulez les montants en unités mineures entières (centimes) ou avec Decimal."
+    patterns:
+      - pattern-either:
+          - pattern: $VAR = parseFloat($X)
+          - pattern: $VAR = Number($X)
+          - pattern: $VAR = float($X)
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: '(?i)^(?!.*(cents|centimes|minor|units)).*(amount|price|total|balance|fee|cost|refund|payment|subtotal|discount|tax|wallet|credit|debit|invoice|billing).*$'
+
+  - id: money-float-arithmetic
+    languages: [javascript, typescript, python]
+    severity: ERROR
+    message: "Arithmétique sur un montant potentiellement flottant. Utilisez des entiers en unités mineures et un grand livre à double entrée."
+    patterns:
+      - pattern-either:
+          - pattern: $TOTAL = $A * $B
+          - pattern: $TOTAL = $A + $B
+      - metavariable-regex:
+          metavariable: $TOTAL
+          regex: '(?i)^(?!.*(cents|centimes|minor|units)).*(amount|price|total|balance|fee|cost|refund|payment|subtotal|discount|tax|wallet|credit|debit|invoice|billing).*$'
+      - metavariable-regex:
+          metavariable: $A
+          regex: '(?i)^(?!.*(cents|centimes|minor|units)).*(amount|price|total|balance|fee|cost|refund|payment|subtotal|discount|tax|wallet|credit|debit|invoice|billing).*$'

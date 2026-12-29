@@ -4,6 +4,16 @@
 
 ---
 
+## 0. Cartographie de Surface d'Attaque (Avant Codage et Release)
+
+- [ ] **Audit de surface réalisé** selon `.agent/guides/attack-surface-audit.md` :
+  - [ ] Endpoints, webhooks, files d'attente et tâches planifiés inventoriés avec authn, rôle, règle de propriété et validation.
+  - [ ] Matrice rôles x actions établie ; toute action non autorisée échoue par défaut.
+  - [ ] Flux de données et frontières de confiance documentés ; hypothèses de confiance vérifiées ou consignées.
+  - [ ] Artefact `docs/security/attack-surface.md` mis à jour avant la release.
+
+---
+
 ## 1. Contrôle d'Accès & Autorisations (BOLA / BFLA)
 
 - [ ] **Vérification d'appartenance de la ressource (Anti-BOLA / IDOR)** :
@@ -69,3 +79,19 @@ Avant de bloquer une livraison ou d'ouvrir un ticket de sécurité sur une alert
 - [ ] **Unicité** : Problème distinct d'un comportement attendu ou d'un doublon déjà tracé.
 - [ ] **Conséquences démontrées** : Exploitation prouvée au-delà de la simple théorie.
 - [ ] **Hors bruit** : Exclusion des alertes purement informationnelles ou non vérifiées.
+- [ ] **Priorisation attribuée** : constat 7/7 classé P0 (critique, bloque fusion), P1 (élevé, bloque release), P2 (planifié) ou P3 (backlog) ; constat rejeté documenté comme faux positif ou risque accepté.
+- [ ] **Preuve liée au triage** : requête, trace ou test rouge référencé dans le ticket ou la PR.
+
+---
+
+## 6. Tests de Sécurité Automatisés en CI
+
+- [ ] **Quatre familles couvertes** sous `tests/security/` (voir `.agent/guides/security-testing.md`) :
+  - [ ] Contrôle d'accès inter-utilisateurs (BOLA/BFLA) : 403/404 sur ressource d'un autre utilisateur ou tenant, 401 sans session.
+  - [ ] Validation stricte des entrées : schéma strict, champ inconnu rejeté, charges d'injection et XSS neutralisées.
+  - [ ] Idempotence et intégrité : rejeu `Idempotency-Key`, concurrence, webhook rejoué, montants en unités mineures.
+  - [ ] Tokens et sessions : jeton expiré ou altéré refusé, rotation/révocation, cookies `HttpOnly`, `Secure`, `SameSite`.
+- [ ] **Exécution bloquante en CI** :
+  - [ ] `python3 scripts/check-security-tests.py` passe sans erreur.
+  - [ ] `npm run test:security` (Node.js) ou `pytest tests/security` (Python) s'exécute dans la CI et échoue la fusion en cas de test rouge.
+  - [ ] Aucun test de sécurité ignoré, commenté ou supprimé pour faire passer la CI.

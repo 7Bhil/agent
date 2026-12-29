@@ -39,9 +39,12 @@ Pour chaque point, l'agent doit évaluer explicitement l'état : **DONE**, **FAI
 ---
 
 ## 5. Sécurité & Données (Security)
+- [ ] **Audit de Surface d'Attaque** : Cartographie des endpoints, rôles, flux et hypothèses de confiance mise à jour pour toute fonctionnalité exposée ou release (`.agent/guides/attack-surface-audit.md`) (`DONE` / `N/A`).
 - [ ] **Contrôle BOLA / IDOR** : Vérification de l'ownership au niveau service/métier (`DONE` / `N/A`).
 - [ ] **Protection Injections** : Requêtes SQL préparées, zéro concaténation de chaînes (`DONE` / `N/A`).
 - [ ] **Secrets & Logs** : Zéro clé, token ou mot de passe dans le code ou les sorties de journalisation (`DONE`).
+- [ ] **Tests de Sécurité en CI** : Quatre familles obligatoires présentes, `scripts/check-security-tests.py` et les tests de sécurité exécutés et au vert (`.agent/guides/security-testing.md`) (`DONE` / `N/A`).
+- [ ] **Triage 7-Question Gate** : Chaque constat SAST, test ou DAST est passé par la 7-Question Gate et priorisé P0-P3 avant ticket ou correction (`.agent/guides/security-handbook.md`, section 5) (`DONE`).
 
 ---
 

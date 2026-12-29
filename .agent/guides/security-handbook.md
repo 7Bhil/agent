@@ -217,3 +217,24 @@ Avant de déclarer une vulnérabilité bloquante ou d'ouvrir un ticket de sécur
 - **7/7 validés** : Vulnérabilité confirmée. Créer le test de régression et corriger avant fusion.
 - **Un critère échoue** : Rejeter le constat (faux positif ou hors périmètre) pour ne pas bloquer la livraison.
 - **Cas limite** : Escalader en revue humaine rapide pour décision go/no-go.
+
+### Sources et boucle de triage unifiée
+Tous les signaux de sécurité convergent vers la même boucle :
+
+1. **Collecte** : règles Semgrep (`.semgrep.yml`), tests de sécurité (`tests/security/`), audit de dépendances, Gitleaks, Strix/ARTEX si activés, revue manuelle.
+2. **Reproduction** : confirmer le constat par une requête, une trace ou un test rouge local avant toute correction.
+3. **7-Question Gate** : appliquer les 7 critères sans exception ; un échec classe le constat en faux positif, hors périmètre ou risque accepté documenté.
+4. **Priorisation** : attribuer une priorité P0 à P3 au constat validé selon la matrice ci-dessous.
+5. **Correction et preuve** : corriger la cause racine, ajouter un test de régression dans `tests/security/`, relancer Semgrep, le vérificateur `scripts/check-security-tests.py` et la CI.
+6. **Clôture** : tracer la règle ou le test d'origine, la décision de triage et le commit de correction.
+
+### Priorisation des constats validés (7/7)
+
+| Priorité | Critères | Délai et action |
+| :--- | :--- | :--- |
+| **P0 Critique** | BOLA/BFLA exploitable, contournement d'authentification ou de session, webhook forgeable, secret exposé, écriture financière arbitraire | Corrige avant fusion ; bloque la release |
+| **P1 Élevée** | Validation d'entrée manquante exploitable, SSRF/injection avec impact démontré, idempotence absente sur paiement ou webhook | Corrige avant release |
+| **P2 Moyenne** | Impact conditionné à un prérequis ou défense en profondeur incomplète | Ticket planifié avec échéance |
+| **P3 Faible** | Durcissement, information sans vecteur d'exploitation démontré | Backlog |
+
+Références opérationnelles : `.agent/guides/attack-surface-audit.md` (cartographie), `.agent/guides/security-testing.md` (tests obligatoires), `.agent/checklists/03-securite-applicative-et-api.md`.
