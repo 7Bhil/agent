@@ -42,10 +42,31 @@ jobs:
             npm test -- --coverage
           fi
 
+      - name: Vérification des Tests de Sécurité Obligatoires
+        run: |
+          if [ -f "scripts/check-security-tests.py" ]; then
+            python3 scripts/check-security-tests.py
+          fi
+
+      - name: Exécution des Tests de Sécurité
+        run: |
+          if [ -f "package.json" ] && grep -q '"test:security"' package.json 2>/dev/null; then
+            npm run test:security
+          elif [ -d "tests/security" ]; then
+            python3 -m pytest -q tests/security
+          fi
+
       - name: Audit de Sécurité des Dépendances
         run: |
           if [ -f "package.json" ]; then
             npm audit --audit-level=high
+          fi
+
+      - name: Analyse Statique Ciblée (Semgrep)
+        run: |
+          if [ -f ".semgrep.yml" ]; then
+            python3 -m pip install --quiet semgrep
+            semgrep --config .semgrep.yml --severity ERROR --error --exclude node_modules --exclude .git --exclude dist --exclude build .
           fi
 
       - name: Vérification de la présence de la Mémoire Vivante (BRAIN.md)

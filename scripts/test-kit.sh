@@ -90,7 +90,10 @@ test_install_script() {
   test -d .agent/stacks && \
   test -f .semgrep.yml && \
   test -f scripts/guard-command.py && \
+  test -f scripts/check-security-tests.py && \
   test -f .agent/guides/knowledge-base.md && \
+  test -f .agent/guides/attack-surface-audit.md && \
+  test -f .agent/guides/security-testing.md && \
   test -f .github/pull_request_template.md && \
   test -f .agent/config.yml || { cd - >/dev/null; rm -rf /tmp/agent-test-run; return 1; }
 
@@ -175,6 +178,12 @@ test_guard_command() {
   python3 scripts/guard-command.py --selftest >/dev/null 2>&1
 }
 check_test "Garde-fou déterministe des commandes shell (guard-command.py)" test_guard_command
+
+# 6e. Vérificateur des tests de sécurité obligatoires
+test_security_tests_checker() {
+  python3 scripts/check-security-tests.py --selftest >/dev/null 2>&1
+}
+check_test "Vérificateur des tests de sécurité obligatoires (check-security-tests.py)" test_security_tests_checker
 
 # 7. Exécution du Banc d'Évaluation des Agents (Agent Evals Runner)
 test_agent_evals() {

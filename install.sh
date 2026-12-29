@@ -135,6 +135,7 @@ safe_deploy_file "DESIGN-SYSTEM.md" "DESIGN-SYSTEM.md"
 # 5. Guides d'Ingénierie Senior (Confinés sous .agent/)
 GUIDES=(
   "architecture-and-design.md"
+  "attack-surface-audit.md"
   "clean-code-node.md"
   "clean-technical-writing.md"
   "knowledge-base.md"
@@ -143,6 +144,7 @@ GUIDES=(
   "performance-a11y.md"
   "rgpd-developer.md"
   "security-handbook.md"
+  "security-testing.md"
   "testing-strategy.md"
 )
 for guide in "${GUIDES[@]}"; do
@@ -189,6 +191,7 @@ safe_deploy_file "scripts/test-kit.sh" "scripts/test-kit.sh"
 safe_deploy_file "scripts/build-adapters.py" "scripts/build-adapters.py"
 safe_deploy_file "scripts/check-decision-gate.py" "scripts/check-decision-gate.py"
 safe_deploy_file "scripts/guard-command.py" "scripts/guard-command.py"
+safe_deploy_file "scripts/check-security-tests.py" "scripts/check-security-tests.py"
 safe_deploy_file "scripts/run-evals.py" "scripts/run-evals.py"
 
 # 9. Bancs d'Évaluation Déterministe (Agent Evals)
