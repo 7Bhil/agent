@@ -89,6 +89,9 @@ test_install_script() {
   test -d .agent/checklists && \
   test -d .agent/stacks && \
   test -f .semgrep.yml && \
+  test -f scripts/guard-command.py && \
+  test -f .agent/guides/knowledge-base.md && \
+  test -f .github/pull_request_template.md && \
   test -f .agent/config.yml || { cd - >/dev/null; rm -rf /tmp/agent-test-run; return 1; }
 
   # Test détection de conflit existant sans --force
@@ -167,11 +170,24 @@ test_decision_gate() {
 }
 check_test "Garde-fou d'arbitrage architectural (check-decision-gate.py)" test_decision_gate
 
+# 6d. Garde-fou déterministe des commandes shell (Command Guard)
+test_guard_command() {
+  python3 scripts/guard-command.py --selftest >/dev/null 2>&1
+}
+check_test "Garde-fou déterministe des commandes shell (guard-command.py)" test_guard_command
+
 # 7. Exécution du Banc d'Évaluation des Agents (Agent Evals Runner)
 test_agent_evals() {
   python3 scripts/run-evals.py >/dev/null 2>&1
 }
 check_test "Exécution et conformité du banc d'évaluations (run-evals.py)" test_agent_evals
+
+# 8. Test du Moteur de Fuzzing et d'Optimisation Évolutionnaire
+test_evolutionary_suite() {
+  python3 scripts/fuzz-agent-evals.py --selftest >/dev/null 2>&1 && \
+  python3 scripts/optimize-prompts-ea.py --selftest >/dev/null 2>&1
+}
+check_test "Intégrité de la suite de calcul évolutionnaire (fuzzing & optimiseur)" test_evolutionary_suite
 
 echo "---------------------------------------------------------"
 if [ $FAILED -eq 0 ]; then

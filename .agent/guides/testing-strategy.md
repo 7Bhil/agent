@@ -1,6 +1,6 @@
 # Guide de Stratégie de Test Moderne
 
-> **Sources de référence condensées** : `references/javascript-testing-best-practices`.
+> **Sources de référence condensées** : `references/javascript-testing-best-practices`, `mattpocock/skills`.
 
 Ce guide synthétise les règles fondamentales pour concevoir une suite de tests rapide, fiable, maintenable et non fragile.
 
@@ -114,3 +114,30 @@ La prolifération de tests inutiles ralentit la CI et produit des faux positifs.
    - Plusieurs tests testant strictement la même assertion avec des données insignifiantes doivent être consolidés (ex: tester 5 variantes de chaînes valides sans valeur ajoutée de cas limite).
 4. **Tests de caractérisation temporaires** :
    - Dès qu'un composant patrimonial est refactorisé et que les nouveaux tests unitaires/intégration cibles sont en place, le harnais de caractérisation temporaire doit être purgé.
+
+---
+
+## 5. Boucle de Diagnostic Disciplinée (Bugs Difficiles et Régressions)
+
+Pour un bug non trivial, ne pas corriger à l'aveugle. Franchir chaque étape dans l'ordre :
+
+1. **Reproduire** : construire une boucle de rétroaction fiable (commande, test ou script) qui échoue à cause du bug. Sans reproduction rouge, pas de correctif.
+2. **Minimiser** : réduire l'entrée ou le scénario au plus petit cas qui reproduit encore le défaut.
+3. **Hypothèse** : formuler une cause racine testable et expliquer le mécanisme exact, pas le symptôme.
+4. **Instrumenter** : ajouter des observations ciblées pour confirmer ou infirmer l'hypothèse avant de modifier le code.
+5. **Corriger** : appliquer le changement minimal qui traite la cause racine.
+6. **Verrouiller** : ajouter un test de régression qui échouait avant le correctif et passe après.
+
+Si un correctif ne fait pas passer la boucle au vert, revenir à l'hypothèse au lieu d'empiler des changements.
+
+---
+
+## 6. TDD : Red-Green-Refactor par Tranche Verticale
+
+Construire une fonctionnalité ou corriger un bug par petites tranches verticales observables de l'extérieur :
+
+1. **Red** : écrire un seul test qui décrit le prochain comportement attendu via l'interface publique et vérifier qu'il échoue pour la bonne raison.
+2. **Green** : écrire le code minimal qui fait passer ce test, sans anticiper les tests suivants.
+3. **Refactor** : nettoyer le code et les tests au vert, sans changer le comportement.
+
+Règles : un test à la fois, jamais de test ignoré pour faire passer la CI, mocker uniquement les frontières système externes, et ne pas écrire de test couplé à un détail d'implémentation privé.

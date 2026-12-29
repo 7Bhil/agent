@@ -5,15 +5,16 @@
 ---
 
 ## 1. Tâche Actuelle
-- **Objectif** : Fusion du conseil d'arbitrage d'architecture et du cadrage contradictoire sur developp.
-- **Branche Active** : `developp`.
+- **Objectif** : Intégration ciblée de `mattpocock/skills`, `garrytan/gstack` et `karpathy/llm-wiki` (ADR 0010).
+- **Branche** : `feature/integration-skills-agents`.
 
 ## 2. Actions Complétées
-- [x] Confinement de `decision-council.md` sous `.agent/guides/`.
-- [x] Intégration du conseil d'arbitrage et du mot-clé ("passe au conseil") dans `core/RULES.md` et `.agent/guides/decision-council.md`.
-- [x] Ajout du script garde-fou `scripts/check-decision-gate.py` et intégration dans `scripts/test-kit.sh`.
-- [x] Numérotation séquentielle des ADR (0005 pour le conseil d'arbitrage, 0006 pour le cadrage contradictoire).
-- [x] Synchronisation déterministe des adapters via `scripts/build-adapters.py`.
+- [x] ADR 0010 et pointeurs conditionnels dans `core/RULES.md` et `BRAIN.md`.
+- [x] Diagnostic et TDD dans `.agent/guides/testing-strategy.md`.
+- [x] Revue deux axes, preuves de PR et rollback dans la checklist 08.
+- [x] Garde-fou `scripts/guard-command.py` (CLI et `--hook` agnostique) et gabarit de PR.
+- [x] Guide optionnel `.agent/guides/knowledge-base.md` séparé de `.agent/memory/`.
+- [x] Scénarios evals, contrôles `run-evals.py` et `test-kit.sh` mis à jour.
 
 ## 3. Prochaine Étape
-- Validation finale du banc de tests `./scripts/test-kit.sh` et finalisation du commit de merge.
+- Valider `test-kit.sh`, committer sur la branche et fusionner sur `developp` après revue.
